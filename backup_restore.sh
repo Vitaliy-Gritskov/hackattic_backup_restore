@@ -58,14 +58,14 @@ echo "Restore completed successfully"
 
 echo "Querying ssn of alive criminals..."
 SQL="SELECT json_build_object('alive_ssns', array_agg(ssn)) AS result FROM public.criminal_records WHERE status = 'alive';"
-docker exec -i "$CONTAINER_NAME" psql -U "$PG_USER" -d "$PG_DB" -c "$SQL" --no-align --tuples-only > results.txt
+docker exec -i "$CONTAINER_NAME" psql -U "$PG_USER" -d "$PG_DB" -c "$SQL" --no-align --tuples-only > results.json
 if [[ $? -ne 0 ]]; then
   echo "Query failed"
   exit 1
 fi
 
-echo "Submitting JSON: $(cat results.txt)"
-RESPONSE=$(curl -sS -X POST -H "Content-Type: application/json" -d "$(cat results.txt)" "https://hackattic.com/challenges/backup_restore/solve?access_token=${ACCESS_TOKEN}")
+echo "Submitting JSON: $(cat results.json)"
+RESPONSE=$(curl -sS -X POST -H "Content-Type: application/json" -d "$(cat results.json)" "https://hackattic.com/challenges/backup_restore/solve?access_token=${ACCESS_TOKEN}")
 
 echo "Response from server: $RESPONSE"
 
